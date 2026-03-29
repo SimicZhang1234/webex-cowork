@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Webex Cowork</title>
+    <link rel="stylesheet" href="./app.css" />
+  </head>
+  <body data-app-ready="false">
+    <div class="setup-overlay hidden" id="setup-overlay" data-testid="setup-overlay">
+      <section class="setup-card">
+        <div class="brand">
+          <img src="./bridge-w.svg" alt="Webex Cowork" class="brand-mark" />
+          <div>
+            <div class="eyebrow">Setup</div>
+            <h1>Connect Webex Cowork</h1>
+          </div>
+        </div>
+        <p class="setup-copy">
+          Start by adding an OpenAI API key. This is the first step before the agent can work on this machine.
+        </p>
+        <label class="field">
+          <span>OpenAI API Key</span>
+          <input id="setup-api-key" data-testid="setup-api-key" type="password" placeholder="sk-..." />
+        </label>
+        <label class="field">
+          <span>Proxy URL</span>
+          <input id="setup-proxy-url" data-testid="setup-proxy-url" placeholder="Optional" />
+        </label>
+        <label class="field">
+          <span>Model</span>
+          <input id="setup-model" data-testid="setup-model" />
+        </label>
+        <div class="setup-actions">
+          <button class="primary-button" id="setup-continue-button" data-testid="setup-continue-button" type="button">
+            Continue
+          </button>
+        </div>
+        <div class="setup-status" id="setup-status" data-testid="setup-status"></div>
+      </section>
+    </div>
+
+    <div class="app-loading-overlay" id="app-loading-overlay" data-testid="app-loading-overlay">
+      <section class="app-loading-card">
+        <div class="brand">
+          <img src="./bridge-w.svg" alt="Webex Cowork" class="brand-mark" />
+          <div>
+            <div class="eyebrow">AI cowork</div>
+            <h1>Webex Cowork</h1>
+          </div>
+        </div>
+        <p class="app-loading-copy">Preparing local tools, session state, and your workspace.</p>
+        <div class="app-loading-progress" aria-hidden="true"></div>
+        <div class="app-loading-status" id="app-loading-status">Starting up...</div>
+      </section>
+    </div>
+
+    <div class="shell">
+      <aside class="sidebar">
+        <button class="primary-button" id="new-thread-button" data-testid="new-thread-button">New Thread</button>
+        <div class="thread-list" id="thread-list" data-testid="thread-list">
+          <div class="thread-list-canvas" id="thread-list-canvas"></div>
+        </div>
+      </aside>
+
+      <main class="main-column">
+        <header class="main-header">
+          <div class="thread-banner">
+            <div class="thread-banner-row">
+              <div class="thread-title-row">
+                <h2 id="thread-title">New Thread</h2>
+                <input
+                  id="rename-thread-input"
+                  data-testid="rename-thread-input"
+                  class="header-input hidden"
+                  maxlength="80"
+                />
+                <button
+                  class="icon-button"
+                  id="rename-thread-button"
+                  data-testid="rename-thread-button"
+                  type="button"
+                  aria-label="Rename thread"
+                  title="Rename thread"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      d="M4 17.25V20h2.75L18.81 7.94l-2.75-2.75L4 17.25zm15.71-9.04a1 1 0 000-1.41l-1.5-1.5a1 1 0 00-1.41 0l-1.13 1.13 2.75 2.75 1.29-1.38z"
+                    />
+                  </svg>
+                </button>
+                <button
+                  class="secondary-button hidden"
+                  id="rename-thread-save-button"
+                  data-testid="rename-thread-save-button"
+                  type="button"
+                >
+                  Save
+                </button>
+                <button
+                  class="secondary-button hidden"
+                  id="rename-thread-cancel-button"
+                  data-testid="rename-thread-cancel-button"
+                  type="button"
+                >
+                  Cancel
+                </button>
+              </div>
+              <span class="thread-state-pill" id="thread-state-pill" data-testid="thread-state-pill">idle</span>
+            </div>
+            <div class="thread-state-summary" id="thread-state-summary" data-testid="thread-state-summary">
+              Ready for the next step.
+            </div>
+          </div>
+          <div class="header-menu-shell">
+            <button
+              class="icon-button"
+              id="header-menu-button"
+              data-testid="header-menu-button"
+              type="button"
+              aria-label="Open thread menu"
+              title="Open thread menu"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="5" cy="12" r="1.8" />
+                <circle cx="12" cy="12" r="1.8" />
+                <circle cx="19" cy="12" r="1.8" />
+              </svg>
+            </button>
+            <div class="header-menu hidden" id="header-menu" data-testid="header-menu">
+              <button
+                class="header-menu-item"
+                id="open-settings-modal-button"
+                data-testid="open-settings-modal-button"
+                type="button"
+              >
+                Settings
+              </button>
+              <button
+                class="header-menu-item warning"
+                id="sign-out-button"
+                data-testid="sign-out-button"
+                type="button"
+              >
+                Sign out
+              </button>
+              <button class="header-menu-item" id="quit-button" data-testid="quit-button" type="button">
+                Quit
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <section class="messages" id="messages" data-testid="messages"></section>
+
+        <form class="composer" id="composer-form">
+          <div class="composer-main">
+            <div class="composer-stack">
+                <textarea
+                  id="composer-input"
+                  data-testid="composer-input"
+                  rows="1"
+                  placeholder="Ask"
+                ></textarea>
+                <div class="composer-mode-line" id="composer-mode-line" data-testid="composer-mode-line"></div>
+              </div>
+            <button class="primary-button" id="send-button" data-testid="send-button" type="submit">Send</button>
+          </div>
+
+          <div class="composer-toolbar" data-testid="composer-toolbar">
+            <div class="composer-controls" data-testid="composer-controls">
+              <div class="compact-control" data-testid="settings-effort">
+                <span class="compact-control-label">Effort</span>
+                <div class="segmented-control" id="settings-effort-group">
+                  <button class="segment-button" data-testid="effort-option-low" data-setting="effort" data-value="low" type="button">
+                    low
+                  </button>
+                  <button
+                    class="segment-button"
+                    data-testid="effort-option-medium"
+                    data-setting="effort"
+                    data-value="medium"
+                    type="button"
+                  >
+                    medium
+                  </button>
+                  <button
+                    class="segment-button"
+                    data-testid="effort-option-high"
+                    data-setting="effort"
+                    data-value="high"
+                    type="button"
+                  >
+                    high
+                  </button>
+                </div>
+              </div>
+
+              <div class="compact-control" data-testid="settings-timeout">
+                <span class="compact-control-label">Timeout</span>
+                <div class="segmented-control" id="settings-timeout-group">
+                  <button
+                    class="segment-button"
+                    data-testid="timeout-option-short"
+                    data-setting="timeout"
+                    data-value="15000"
+                    type="button"
+                  >
+                    short
+                  </button>
+                  <button
+                    class="segment-button"
+                    data-testid="timeout-option-normal"
+                    data-setting="timeout"
+                    data-value="45000"
+                    type="button"
+                  >
+                    normal
+                  </button>
+                  <button
+                    class="segment-button"
+                    data-testid="timeout-option-long"
+                    data-setting="timeout"
+                    data-value="120000"
+                    type="button"
+                  >
+                    long
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </form>
+      </main>
+
+      <aside class="work-panel">
+        <section class="panel-card">
+          <div class="panel-header">
+            <div>
+              <div class="eyebrow">Tools</div>
+              <h3>Activity</h3>
+            </div>
+          </div>
+          <div id="activity-list" data-testid="activity-list" class="activity-list"></div>
+        </section>
+
+      </aside>
+    </div>
+
+    <div class="modal-backdrop hidden" id="settings-modal-backdrop" data-testid="settings-modal-backdrop">
+      <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+        <div class="panel-header">
+          <div>
+            <div class="eyebrow">Settings</div>
+            <h3 id="settings-modal-title">Local Settings</h3>
+          </div>
+          <div class="composer-control-actions">
+            <button
+              class="secondary-button"
+              id="close-settings-modal-button"
+              data-testid="close-settings-modal-button"
+              type="button"
+            >
+              Close
+            </button>
+            <button
+              class="primary-button"
+              id="save-settings-button"
+              data-testid="save-settings-button"
+              type="button"
+            >
+              Save
+            </button>
+          </div>
+        </div>
+        <section class="settings-section">
+          <div class="settings-section-head">
+            <div class="eyebrow">Connection</div>
+            <h4>OpenAI</h4>
+          </div>
+          <div class="first-run-notice hidden" id="first-run-notice" data-testid="first-run-notice">
+            Enter an OpenAI API key to use the real model on this machine.
+          </div>
+          <label class="field">
+            <span>OpenAI API Key</span>
+            <input id="app-api-key" data-testid="app-api-key" type="password" />
+          </label>
+          <label class="field">
+            <span>Proxy URL</span>
+            <input id="app-proxy-url" data-testid="app-proxy-url" placeholder="Optional" />
+          </label>
+          <label class="field">
+            <span>Model</span>
+            <input id="app-model" data-testid="app-model" />
+          </label>
+          <div class="session-meta">
+            <div><strong>Provider:</strong> <span id="session-provider"></span></div>
+            <div><strong>Data Dir:</strong> <span id="session-data-dir"></span></div>
+            <div><strong>API Key:</strong> <span id="session-api-key"></span></div>
+          </div>
+        </section>
+        <section class="settings-section">
+          <div class="settings-section-head">
+            <div class="eyebrow">Soul</div>
+            <h4>Thread Restrictions</h4>
+          </div>
+          <label class="field">
+            <span>Name</span>
+            <input id="soul-name" data-testid="soul-name" />
+          </label>
+          <label class="field">
+            <span>Instructions</span>
+            <textarea id="soul-instructions" data-testid="soul-instructions" rows="4"></textarea>
+          </label>
+          <label class="field">
+            <span>Allowed Roots</span>
+            <textarea id="soul-roots" data-testid="soul-roots" rows="4"></textarea>
+          </label>
+          <label class="field">
+            <span>Blocked Command Fragments</span>
+            <textarea id="soul-blocked" data-testid="soul-blocked" rows="4"></textarea>
+          </label>
+        </section>
+        <div class="settings-note">
+          These settings save locally. Soul rules apply only to the current thread.
+        </div>
+      </section>
+    </div>
+
+    <script src="../node_modules/dompurify/dist/purify.min.js"></script>
+    <script src="../node_modules/marked/lib/marked.umd.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>

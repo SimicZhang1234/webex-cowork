@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Mock Grafana Dashboard</title>
+    <style>
+      body {
+        font-family: Segoe UI, sans-serif;
+        margin: 24px;
+        background: #0d1521;
+        color: #eff7ff;
+      }
+
+      .chart-card {
+        margin-top: 18px;
+        padding: 18px;
+        border-radius: 16px;
+        background: #15263a;
+        border: 1px solid #2d425c;
+        max-width: 720px;
+      }
+
+      .editor {
+        display: none;
+        margin-top: 18px;
+        padding: 16px;
+        border-radius: 16px;
+        background: #0f1d2d;
+      }
+
+      .editor.open {
+        display: block;
+      }
+
+      input,
+      select,
+      button {
+        margin-top: 8px;
+        padding: 10px 12px;
+        border-radius: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1 data-testid="dashboard-title">Operations Overview</h1>
+    <div class="chart-card">
+      <div>Dashboard: SRE Core</div>
+      <h2 id="chart-title" data-testid="chart-title">Latency p95</h2>
+      <div id="chart-color" data-testid="chart-color">teal</div>
+      <button id="edit-chart" data-testid="edit-chart">Edit chart</button>
+    </div>
+
+    <div id="editor" class="editor" data-testid="editor">
+      <label>
+        Chart title
+        <input id="title-input" data-testid="title-input" value="Latency p95" />
+      </label>
+      <br />
+      <label>
+        Chart color
+        <select id="color-select" data-testid="color-select">
+          <option value="teal">teal</option>
+          <option value="orange">orange</option>
+          <option value="red">red</option>
+        </select>
+      </label>
+      <br />
+      <button id="save-chart" data-testid="save-chart">Save chart</button>
+    </div>
+
+    <script>
+      window.dashboardState = {
+        title: 'Latency p95',
+        color: 'teal'
+      };
+
+      const editor = document.getElementById('editor');
+      const chartTitle = document.getElementById('chart-title');
+      const chartColor = document.getElementById('chart-color');
+      const titleInput = document.getElementById('title-input');
+      const colorSelect = document.getElementById('color-select');
+
+      document.getElementById('edit-chart').addEventListener('click', () => {
+        editor.classList.add('open');
+      });
+
+      document.getElementById('save-chart').addEventListener('click', () => {
+        window.dashboardState = {
+          title: titleInput.value,
+          color: colorSelect.value
+        };
+
+        chartTitle.textContent = titleInput.value;
+        chartColor.textContent = colorSelect.value;
+        editor.classList.remove('open');
+      });
+    </script>
+  </body>
+</html>

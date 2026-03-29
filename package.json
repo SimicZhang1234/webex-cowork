@@ -1,0 +1,74 @@
+{
+  "name": "webex-cowork",
+  "version": "0.1.0",
+  "description": "Webex Cowork is a minimal Electron AI cowork agent with local tools and approvals.",
+  "author": "Codex",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "generate:icon": "node scripts/generate-icon.js",
+    "build:launcher": "node scripts/build-launcher.js",
+    "test": "playwright test",
+    "test:e2e": "playwright test",
+    "test:ui": "playwright test tests/e2e.spec.js",
+    "test:capabilities": "playwright test tests/capabilities.spec.js",
+    "test:live": "node tests/live-openai-smoke.js"
+    ,
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder",
+    "dist:win": "electron-builder --win msi portable --x64",
+    "dist:win:exe": "electron-builder --win portable --x64",
+    "dist:mac": "electron-builder --mac dmg"
+  },
+  "license": "MIT",
+  "build": {
+    "appId": "com.webexcowork.app",
+    "productName": "Webex Cowork",
+    "asar": true,
+    "electronDist": "node_modules/electron/dist",
+    "afterPack": "./scripts/after-pack.js",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**/*",
+      "src/**/*",
+      "build/icon.png",
+      "package.json"
+    ],
+    "artifactName": "Webex-Cowork-${version}-${arch}.${ext}",
+    "win": {
+      "target": [
+        "msi",
+        "portable"
+      ],
+      "icon": "build/icon.png",
+      "signAndEditExecutable": false
+    },
+    "portable": {
+      "artifactName": "Webex-Cowork-${version}-${arch}.${ext}"
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "icon": "build/icon.png",
+      "category": "public.app-category.productivity"
+    }
+  },
+  "dependencies": {
+    "dompurify": "^3.3.3",
+    "marked": "^17.0.5",
+    "openai": "^6.33.0",
+    "playwright-core": "^1.58.2",
+    "undici": "^7.24.6"
+  },
+  "devDependencies": {
+    "electron": "^41.1.0",
+    "electron-builder": "^26.0.12",
+    "@playwright/test": "^1.58.2"
+  }
+}

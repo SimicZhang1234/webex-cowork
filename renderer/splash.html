@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Webex Cowork</title>
+    <style>
+      :root {
+        --bg: #efe5d7;
+        --bg-soft: rgba(255, 250, 244, 0.92);
+        --text: #3f463e;
+        --muted: #7e856f;
+        --accent: #72907a;
+        --accent-strong: #c68769;
+        --line: rgba(114, 144, 122, 0.16);
+        --shadow: 0 24px 48px rgba(100, 84, 64, 0.14);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+        font-family: "Trebuchet MS", "Segoe UI Variable", "Segoe UI", sans-serif;
+        color: var(--text);
+        background:
+          radial-gradient(circle at top left, rgba(193, 216, 193, 0.62), transparent 36%),
+          radial-gradient(circle at bottom right, rgba(235, 200, 175, 0.48), transparent 34%),
+          linear-gradient(150deg, #f6f0e6 0%, #ede4d7 50%, #e6dccb 100%);
+      }
+
+      body {
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+      }
+
+      .card {
+        width: 360px;
+        padding: 28px;
+        border-radius: 28px;
+        border: 1px solid var(--line);
+        background: var(--bg-soft);
+        box-shadow: var(--shadow);
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 18px;
+      }
+
+      .brand-mark {
+        width: 62px;
+        height: 62px;
+        border-radius: 18px;
+      }
+
+      .eyebrow {
+        font-size: 11px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin-bottom: 6px;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 600;
+      }
+
+      p {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.6;
+      }
+
+      .progress {
+        margin-top: 22px;
+        height: 8px;
+        border-radius: 999px;
+        overflow: hidden;
+        background: rgba(114, 144, 122, 0.12);
+      }
+
+      .progress::before {
+        content: "";
+        display: block;
+        width: 40%;
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, var(--accent), var(--accent-strong));
+        animation: sweep 1.4s ease-in-out infinite;
+      }
+
+      .status {
+        margin-top: 16px;
+        min-height: 24px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      @keyframes sweep {
+        0% {
+          transform: translateX(-100%);
+        }
+
+        100% {
+          transform: translateX(320%);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <section class="card" aria-live="polite">
+      <div class="brand">
+        <img src="./bridge-w.svg" alt="Webex Cowork" class="brand-mark" />
+        <div>
+          <div class="eyebrow">AI Cowork</div>
+          <h1>Webex Cowork</h1>
+        </div>
+      </div>
+      <p>Preparing local tools, session state, and your workspace.</p>
+      <div class="progress"></div>
+      <div class="status" id="status">Starting up...</div>
+    </section>
+    <script>
+      const messages = [
+        'Warming up the desktop shell...',
+        'Loading threads and local state...',
+        'Connecting the toolchain...',
+        'Opening your workspace...'
+      ];
+      const statusElement = document.getElementById('status');
+      let index = 0;
+      setInterval(() => {
+        statusElement.textContent = messages[index % messages.length];
+        index += 1;
+      }, 900);
+    </script>
+  </body>
+</html>
